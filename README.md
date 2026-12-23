@@ -6,7 +6,7 @@
 
 | Plugin | What it does |
 |---|---|
-| `implement` | Implement a Jira ticket, Linear issue or plan end to end: scope, vet the plan with a subagent, build, simplify, review rounds, ship |
+| `implement` | Implement a Jira ticket, Linear issue or plan end to end: scope, vet the plan with a subagent, build, simplify, review rounds, ship. `implement-parallel` does several at once, one worktree each |
 | `post-merge` | Clean up after a merged PR: update main, remove the worktree, delete the branch |
 | `ship-pr` | Run local checks, push a branch, open the PR, then watch CI to green with capped fix rounds |
 
