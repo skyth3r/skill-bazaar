@@ -40,8 +40,36 @@ done
 ## 3. Open the PR
 
 - `gh pr view <branch> --json url,state` first. An open PR already exists: reuse it, go to step 4.
-- Otherwise `gh pr create --base <default branch> --title "<conventional commit subject>" --body "<what changed and why>"`.
-- The body is short: the change, the reason, the checks run in step 1. No session links, no agent trailers, no secrets, no values pulled out of `.env`.
+- Otherwise `gh pr create --base <default branch> --title "<conventional commit subject>" --body "<the template below, filled in>"`.
+- No session links, no agent trailers, no secrets, no values pulled out of `.env`.
+
+```markdown
+## Summary
+
+What this PR ships. 1-3 lines, 1-2 for a small change.
+
+### Changes made
+
+- High-level changes, 1-2 lines each. No links to code snippets.
+
+### Notes
+
+Anything else a reviewer should be aware of, 1-2 lines. Always call out migrations, new env vars, breaking changes and manual deploy steps, even if that takes more lines.
+
+### Testing
+
+The checks run in step 1 and their result. Name any skipped check and why. 1-3 lines.
+
+### Context
+
+Links a reviewer should know about: tickets, Slack threads, support cases.
+
+#### Ticket
+
+🎟️ [XXX-123](https://...)
+```
+
+- Delete any section or subsection with nothing to put in it, heading included. `Ticket` appears only when the work comes from a ticket. Never write "N/A" or filler.
 
 ## 4. Watch
 
