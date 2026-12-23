@@ -64,12 +64,12 @@ The checks run in step 1 and their result. Name any skipped check and why. 1-3 l
 
 Links a reviewer should know about: tickets, Slack threads, support cases.
 
-#### Ticket
+**Ticket**
 
 🎟️ [XXX-123](https://...)
 ```
 
-- Delete any section or subsection with nothing to put in it, heading included. `Ticket` appears only when the work comes from a ticket. Never write "N/A" or filler.
+- Delete any section or subsection with nothing to put in it, heading or label included. `Ticket` appears only when the work comes from a ticket. Never write "N/A" or filler.
 
 ## 4. Watch
 
