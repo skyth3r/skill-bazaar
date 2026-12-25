@@ -159,7 +159,7 @@ Give each simplifier the worktree path, the `git diff <fixed point>...HEAD` rang
 
 ## 7. Review loop
 
-Done when every batch 1 branch has a completed review listing no findings, or has had three completed rounds.
+Done when every batch 1 branch has a completed review listing no findings, or has had five completed rounds.
 
 Each round needs all branch changes committed and the working tree clean, and reviews `git diff <fixed point>...HEAD`. An empty diff is not a completed review: report it in step 8. Run the branches' reviews in parallel; a clean branch does not wait on a noisy one.
 
@@ -196,7 +196,7 @@ A failed round counts as nothing and never establishes a clean review. Triage an
 - **Triage every finding** against that item's acceptance criteria and the repo's conventions (`CLAUDE.md`, `AGENTS.md`, `CONTEXT.md`, `docs/adr/`). Apply the ones that hold. A finding that contradicts a documented convention loses to the convention; keep the reason for every one you reject.
 - A fix that adds blast radius (even inside the footprint) or breaks a batch 1 rule needs the user's confirmation before any builder starts on it; unconfirmed, the finding stays unresolved.
 - Send the fixes to that item's builder with the findings to apply, those rejected and why, and the footprint boundary. Verify its report as in step 5, then run that branch's next round.
-- Findings still open after completed round three: stop on that branch and give the user each one with your read on it.
+- Findings still open after completed round five: stop on that branch and give the user each one with your read on it.
 
 ## 8. Record and hand back
 
