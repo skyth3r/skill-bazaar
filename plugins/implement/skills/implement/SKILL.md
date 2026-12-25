@@ -102,7 +102,7 @@ Give the simplifier the worktree path, the `git diff <fixed point>...HEAD` range
 
 ## 5. Review loop
 
-Done when a completed review lists no findings, or after three completed rounds.
+Done when a completed review lists no findings, or after five completed rounds.
 
 Each round runs in the worktree with all branch changes committed and the working tree clean, and reviews `git diff <fixed point>...HEAD`. An empty diff is not a completed review: report it in step 6.
 
@@ -136,7 +136,7 @@ A failed round counts as nothing and never establishes a clean review. Report th
 
 - **Triage every finding** against the acceptance criteria and the repo's conventions (`CLAUDE.md`, `AGENTS.md`, `CONTEXT.md`, `docs/adr/`). Apply the ones that hold. A finding that contradicts a documented convention loses to the convention; keep the reason for every one you reject.
 - Fix, re-run the repo's definition-of-done checks, commit, then run the next round.
-- Findings still open after completed round three: stop and give the user each one with your read on it.
+- Findings still open after completed round five: stop and give the user each one with your read on it.
 
 ## 6. Record and hand back
 
