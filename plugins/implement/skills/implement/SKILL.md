@@ -102,41 +102,9 @@ Give the simplifier the worktree path, the `git diff <fixed point>...HEAD` range
 
 ## 5. Review loop
 
-Done when a completed review lists no findings, or after five completed rounds.
+Done when the `review-loop` skill (in this plugin) returns.
 
-Each round runs in the worktree with all branch changes committed and the working tree clean, and reviews `git diff <fixed point>...HEAD`. An empty diff is not a completed review: report it in step 6.
-
-### Claude Code
-
-Needs the `codex` plugin (`/plugin install codex@openai-codex`). Missing: report review as not run, naming the install command, and continue to step 6.
-
-```bash
-CODEX=$(ls -d ~/.claude/plugins/cache/openai-codex/codex/*/ | sort -V | tail -1)
-node "$CODEX/scripts/codex-companion.mjs" review --wait \
-  --cwd "<worktree>" --scope branch --base "<fixed point>"
-```
-
-- `--scope branch` reviews the committed branch; omitting it reviews the working tree whenever the tree is dirty. `--base` keeps the pinned comparison across rounds.
-- `/codex:review` sets `disable-model-invocation`, so the companion script is the only way in from here. Skip `--json`: it buries the review under a `codex` key and flattens a real error into `"Reviewer failed to output a response."`
-- **Two output shapes, so read the text rather than matching a string.** The app-server runtime prints `# Codex Review`, a summary, then `Full review comments:` with a `- [P1] <title> - <path>:<lines>` block per finding. The direct-CLI fallback prints `Verdict: approve|needs-attention` and `No material findings.` Either way the question is the same: does it list findings?
-- On failure, `node "$CODEX/scripts/codex-companion.mjs" status` gives the job's phase and log, `setup` names what is wrong. Report any setup or authentication action needed; configuration changes require separate authorization.
-
-### Codex
-
-Invoke the `code-review` skill. Supply the fixed point, the loaded issue or plan and agreed scope as the spec, and the worktree path. Its Standards and Spec reviews run in independent native subagents.
-
-- Both axes must complete for a round to count. Preserve their separate reports.
-- Missing skill or subagent capability: report review as not run and continue to step 6.
-
-### Failed or incomplete rounds
-
-A failed round counts as nothing and never establishes a clean review. Report the cause and continue to step 6 with the review marked not run or incomplete, retaining completed rounds and any findings already returned. `Reviewer failed to output a response.` covers quota exhaustion, an expired login and a dead runtime alike; diagnose before claiming a cause.
-
-### Acting on findings
-
-- **Triage every finding** against the acceptance criteria and the repo's conventions (`CLAUDE.md`, `AGENTS.md`, `CONTEXT.md`, `docs/adr/`). Apply the ones that hold. A finding that contradicts a documented convention loses to the convention; keep the reason for every one you reject.
-- Fix, re-run the repo's definition-of-done checks, commit, then run the next round.
-- Findings still open after completed round five: stop and give the user each one with your read on it.
+Invoke it with the worktree path, the fixed point, and as the spec the loaded issue or plan, the agreed scope and the acceptance criteria. Skill unavailable: report review as not run, never as clean, and continue to step 6.
 
 ## 6. Record and hand back
 
