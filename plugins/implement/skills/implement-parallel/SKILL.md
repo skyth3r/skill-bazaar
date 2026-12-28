@@ -159,44 +159,16 @@ Give each simplifier the worktree path, the `git diff <fixed point>...HEAD` rang
 
 ## 7. Review loop
 
-Done when every batch 1 branch has a completed review listing no findings, or has had five completed rounds.
+Done when the `review-loop` skill (in this plugin) returns for every batch 1 branch.
 
-Each round needs all branch changes committed and the working tree clean, and reviews `git diff <fixed point>...HEAD`. An empty diff is not a completed review: report it in step 8. Run the branches' reviews in parallel; a clean branch does not wait on a noisy one.
+Invoke it once for the whole batch, with each branch's worktree path, fixed point, and as its spec that item's source, agreed scope and acceptance criteria. Skill unavailable: report review as not run, never as clean, and continue to step 8.
 
-### Claude Code
+These rules replace the skill's where they differ:
 
-Needs the `codex` plugin (`/plugin install codex@openai-codex`). Missing: report review as not run, naming the install command, and continue to step 8.
-
-One run per worktree, all in a single message:
-
-```bash
-CODEX=$(ls -d ~/.claude/plugins/cache/openai-codex/codex/*/ | sort -V | tail -1)
-node "$CODEX/scripts/codex-companion.mjs" review --wait \
-  --cwd "<worktree>" --scope branch --base "<fixed point>"
-```
-
-- `--scope branch` reviews the committed branch; omitting it reviews the working tree whenever the tree is dirty. `--base` keeps the pinned comparison across rounds.
-- `/codex:review` sets `disable-model-invocation`, so the companion script is the only way in from here. Skip `--json`: it buries the review under a `codex` key and flattens a real error into `"Reviewer failed to output a response."`
-- **Two output shapes, so read the text rather than matching a string.** The app-server runtime prints `# Codex Review`, a summary, then `Full review comments:` with a `- [P1] <title> - <path>:<lines>` block per finding. The direct-CLI fallback prints `Verdict: approve|needs-attention` and `No material findings.` Either way the question is the same: does it list findings?
-- On failure, `node "$CODEX/scripts/codex-companion.mjs" status` gives the job's phase and log, `setup` (both with `--cwd "<worktree>"`) names what is wrong. Report any setup or authentication action needed; configuration changes require separate authorization.
-
-### Codex
-
-Invoke the `code-review` skill per worktree. Supply the fixed point, that item's source and agreed scope as the spec, and the worktree path. Its Standards and Spec reviews run in independent native subagents.
-
-- Both axes must complete for a round to count. Preserve their separate reports.
-- Missing skill or subagent capability: report review as not run and continue to step 8.
-
-### Failed or incomplete rounds
-
-A failed round counts as nothing and never establishes a clean review. Triage any findings it did return, as below, before handing back. Report the cause, carry the other branches on, and continue to step 8 with the review marked not run or incomplete, retaining completed rounds and any findings already returned. `Reviewer failed to output a response.` covers quota exhaustion, an expired login and a dead runtime alike; diagnose before claiming a cause.
-
-### Acting on findings
-
-- **Triage every finding** against that item's acceptance criteria and the repo's conventions (`CLAUDE.md`, `AGENTS.md`, `CONTEXT.md`, `docs/adr/`). Apply the ones that hold. A finding that contradicts a documented convention loses to the convention; keep the reason for every one you reject.
+- Run the branches' reviews in parallel, all in a single message (Claude Code: one companion run per worktree; Codex: one `code-review` per worktree). A clean branch does not wait on a noisy one, and a failed round on one branch does not stop the others.
+- **Builders fix, not the orchestrator** (the sequential fallback aside). Send the item's builder the findings to apply, those rejected and why, and the footprint boundary. Verify its report as in step 5, then run that branch's next round.
 - A fix that adds blast radius (even inside the footprint) or breaks a batch 1 rule needs the user's confirmation before any builder starts on it; unconfirmed, the finding stays unresolved.
-- Send the fixes to that item's builder with the findings to apply, those rejected and why, and the footprint boundary. Verify its report as in step 5, then run that branch's next round.
-- Findings still open after completed round five: stop on that branch and give the user each one with your read on it.
+- Findings still open after completed round five: stop on that branch only.
 
 ## 8. Record and hand back
 
